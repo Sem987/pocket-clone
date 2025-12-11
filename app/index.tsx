@@ -1,6 +1,8 @@
 import { COLORS } from "@/utils/Colors";
+import { useSSO } from "@clerk/clerk-expo";
+import { OAuthStrategy } from "@clerk/types";
 import AntDesign from "@expo/vector-icons/AntDesign";
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import {
   Image,
@@ -13,11 +15,35 @@ import {
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 
 export default function Index() {
-  const openLink = () => {
-    WebBrowser.openBrowserAsync("https://en.wikipedia.org/wiki/Terms_of_service");
-  }
+  const { startSSOFlow } = useSSO();
+  const router = useRouter();
 
-  const handleSocialSignin = (provider: string) => {};
+  const openLink = () => {
+    WebBrowser.openBrowserAsync(
+      "https://en.wikipedia.org/wiki/Terms_of_service"
+    );
+  };
+
+  const handleSocialSignin = async (provider: string) => {
+    try {
+      const { createdSessionId, setActive } = await startSSOFlow({
+        strategy: provider as OAuthStrategy,
+      });
+      if (createdSessionId) {
+        setActive?.({
+          session: createdSessionId,
+          navigate: async ({session}) => {
+            console.log('NAVIGATE INSIDE');
+          }
+        })
+        router.replace("/(tabs)/home")
+      } else {
+        console.log("No session created");
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   return (
     // <Redirect href={'/(tabs)/home'} />
@@ -44,7 +70,7 @@ export default function Index() {
 
         <TouchableOpacity
           style={styles.button}
-          onPress={() => handleSocialSignin("google")}
+          onPress={() => handleSocialSignin("oauth_google")}
         >
           <AntDesign name="google" size={20} color="black" />
           <Text style={styles.buttonText}>Sign in with Google</Text>
@@ -83,8 +109,10 @@ export default function Index() {
       <View style={styles.footer}>
         <Text style={styles.termsText}>
           By signing up, you agree to our{" "}
-          <Text onPress={openLink} style={styles.link}>Terms, Data Policy</Text> and{" "}
-          <Text style={styles.link}>Privacy Policy</Text>.
+          <Text onPress={openLink} style={styles.link}>
+            Terms, Data Policy
+          </Text>{" "}
+          and <Text style={styles.link}>Privacy Policy</Text>.
         </Text>
       </View>
     </KeyboardAvoidingView>
