@@ -8,7 +8,7 @@ import { drizzle } from "drizzle-orm/expo-sqlite";
 import { Stack, useFocusEffect } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, Share, StyleSheet, Text, View } from "react-native";
 
 export default function Index() {
   const [items, setItems] = useState<SavedItem[]>([]);
@@ -51,6 +51,16 @@ export default function Index() {
 
   const handleToggleFavorite = async (item: SavedItem) => {
     try {
+      await drizzleDb
+        .update(savedItems)
+        .set({ is_favorite: !item.is_favorite })
+        .where(eq(savedItems.id, item.id));
+
+      setItems((prev) =>
+        prev.map((i) =>
+          i.id === item.id ? { ...i, is_favorite: !item.is_favorite } : i
+        )
+      );
     } catch (error) {
       console.error("Failed to toggle favourite:", error);
     }
@@ -58,6 +68,9 @@ export default function Index() {
 
   const handleShare = async (item: SavedItem) => {
     try {
+      await Share.share({
+        message: `Check out this article: ${item.title} \n ${item.url}`,
+      });
     } catch (error) {
       console.error("Failed to share:", error);
     }
@@ -107,7 +120,10 @@ export default function Index() {
               <View style={styles.emptyState}>
                 <Ionicons name="heart" size={48} color={COLORS.textLight} />
                 <Text style={styles.emptyTitle}>No saves found</Text>
-                <Text style={styles.emptyDescription}> Your saved articles will appear here.</Text>
+                <Text style={styles.emptyDescription}>
+                  {" "}
+                  Your saved articles will appear here.
+                </Text>
               </View>
             ) : null}
           </>

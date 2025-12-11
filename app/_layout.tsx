@@ -30,7 +30,18 @@ const Layout = () => {
           sheetAllowedDetents: [0.5],
           sheetGrabberVisible: true,
           headerShadowVisible: false,
-          title: ""
+          title: "",
+        }}
+      />
+      <Stack.Screen
+        name="(modal)/add-url"
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: [0.8],
+          sheetGrabberVisible: true,
+          headerShadowVisible: false,
+          headerShown: true,
+          title: "",
         }}
       />
     </Stack>
